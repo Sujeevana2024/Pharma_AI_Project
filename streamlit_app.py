@@ -688,21 +688,12 @@ elif page == "🤖  AI Chat Assistant":
         all_epi = query_db("epidemiological.db", "SELECT * FROM epidemiological")
         all_hr = query_db("hr_scheduling.db", "SELECT * FROM hr_scheduling")
 
-        context = f"""You are PharmaIQ Assistant. Answer the user clearly using the data below.
-Explain things simply for a store manager. Use bullet points. Today is {TODAY}.
-
-=== MEDICINE LEVELS ===
-{all_inventory.to_string(index=False)}
-
-=== REFRIGERATOR TEMPERATURES ===
-{all_cold.to_string(index=False)}
-
-=== DISEASE REPORTS ===
-{all_epi.to_string(index=False)}
-
-=== STAFF SCHEDULES ===
-{all_hr.to_string(index=False)}
-"""
+        from src.orchestrator.prompts import CHATBOT_SYSTEM_PROMPT
+        context_str = f"{CHATBOT_SYSTEM_PROMPT}\nToday is {TODAY}.\n\n"
+        context_str += f"=== MEDICINE LEVELS ===\n{all_inventory.to_string(index=False)}\n\n"
+        context_str += f"=== REFRIGERATOR TEMPERATURES ===\n{all_cold.to_string(index=False)}\n\n"
+        context_str += f"=== DISEASE REPORTS ===\n{all_epi.to_string(index=False)}\n\n"
+        context_str += f"=== STAFF SCHEDULES ===\n{all_hr.to_string(index=False)}"
 
         with st.chat_message("assistant"):
             with st.spinner("Analyzing…"):

@@ -1,7 +1,6 @@
 from src.orchestrator.config import get_llm
 from src.agents.tools import PHARMA_TOOLS
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.messages import HumanMessage, SystemMessage
+from src.orchestrator.prompts import PLANNER_SYSTEM_PROMPT
 import json
 
 class PlannerAgent:
@@ -13,17 +12,7 @@ class PlannerAgent:
     def run(self, state):
         print("--- RUNNING PLANNER AGENT ---")
         
-        system_msg = SystemMessage(content="""
-        You are the PharmaIQ Planner Agent. Your goal is to look at all available data 
-        (Cold Chain, Epidemiological, Inventory, and HR) to identify issues and correlations.
-        
-        Priorities:
-        1. Safety (Cold Chain alerts)
-        2. Compliance (Staffing/Schedule H)
-        3. Operational efficiency (Inventory spikes vs disease trends)
-        
-        Generate a prioritized list of plans.
-        """)
+        system_msg = SystemMessage(content=PLANNER_SYSTEM_PROMPT)
         
         # In a real LangGraph flow, this would be a loop of tool calls.
         # For this step, we'll demonstrate a single reasoning pass using the tools.

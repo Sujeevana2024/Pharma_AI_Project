@@ -1,5 +1,5 @@
 from src.orchestrator.config import get_llm
-from langchain_core.messages import HumanMessage, SystemMessage
+from src.orchestrator.prompts import CRITIC_SYSTEM_PROMPT
 
 class CriticAgent:
     def __init__(self):
@@ -9,15 +9,7 @@ class CriticAgent:
         print("--- RUNNING CRITIC AGENT ---")
         actions = state.get("actions", [])
         
-        system_msg = SystemMessage(content="""
-        You are the PharmaIQ Critic Agent (The Safety Officer). 
-        Your job is to scrutinize proposed actions for:
-        1. Medical safety risks.
-        2. Regulatory compliance (Schedule H).
-        3. Operational risks.
-        
-        If you find a risk, explicitly state it in your critique.
-        """)
+        system_msg = SystemMessage(content=CRITIC_SYSTEM_PROMPT)
         
         prompt = f"Evaluate the safety and compliance of these actions: {actions}"
         result = self.llm.invoke([system_msg, HumanMessage(content=prompt)])

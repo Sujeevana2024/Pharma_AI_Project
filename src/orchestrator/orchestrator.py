@@ -1,5 +1,5 @@
 from src.orchestrator.config import get_llm
-from langchain_core.messages import HumanMessage, SystemMessage
+from src.orchestrator.prompts import ORCHESTRATOR_SYSTEM_PROMPT
 
 class OrchestratorAgent:
     def __init__(self):
@@ -9,12 +9,7 @@ class OrchestratorAgent:
         print("--- RUNNING ORCHESTRATOR AGENT ---")
         plans = state.get("plans", [])
         
-        system_msg = SystemMessage(content="""
-        You are the PharmaIQ Orchestrator. You take high-level plans and 
-        break them down into specific executable ACTIONS for sub-agents or Execution Platforms.
-        
-        Format each action as a dictionary with 'type', 'domain', and 'action_details'.
-        """)
+        system_msg = SystemMessage(content=ORCHESTRATOR_SYSTEM_PROMPT)
         
         prompt = f"Convert these plans into specific actions: {plans}"
         result = self.llm.invoke([system_msg, HumanMessage(content=prompt)])
